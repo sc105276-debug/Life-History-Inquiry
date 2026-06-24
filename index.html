@@ -1,0 +1,2145 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ライフヒストリー探究</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7fb;
+      --panel: #ffffff;
+      --ink: #172033;
+      --muted: #667085;
+      --line: #d9dee8;
+      --soft-line: #eef1f6;
+      --blue: #2563eb;
+      --teal: #0f766e;
+      --green: #15803d;
+      --amber: #b45309;
+      --rose: #be123c;
+      --violet: #6d28d9;
+      --shadow: 0 18px 45px rgba(31, 41, 55, 0.08);
+      --radius: 8px;
+      --max: 1180px;
+      font-family: "Noto Sans JP", "Yu Gothic", "Hiragino Kaku Gothic ProN", Meiryo, system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background:
+        linear-gradient(180deg, #ffffff 0, var(--bg) 280px),
+        var(--bg);
+      color: var(--ink);
+      line-height: 1.75;
+      letter-spacing: 0;
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+      letter-spacing: 0;
+    }
+
+    a {
+      color: var(--blue);
+      text-underline-offset: 0.2em;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 24px;
+      background: rgba(255, 255, 255, 0.92);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(14px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 220px;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius);
+      background:
+        linear-gradient(135deg, var(--blue), var(--teal) 48%, var(--amber));
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+      flex: 0 0 auto;
+      position: relative;
+    }
+
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border: 2px solid rgba(255, 255, 255, 0.82);
+      border-left: 0;
+      border-bottom: 0;
+      transform: rotate(45deg);
+    }
+
+    .brand strong {
+      display: block;
+      font-size: 17px;
+      line-height: 1.25;
+    }
+
+    .brand span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      color: var(--ink);
+      padding: 9px 12px;
+      min-height: 40px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      border-color: #aeb7c7;
+      background: #f8fafc;
+    }
+
+    .btn.primary {
+      border-color: var(--blue);
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .btn.danger {
+      border-color: #fecdd3;
+      color: var(--rose);
+    }
+
+    .btn.icon {
+      width: 40px;
+      padding: 0;
+    }
+
+    .btn.small {
+      min-height: 36px;
+      padding: 7px 10px;
+      font-size: 13px;
+    }
+
+    .btn.soft {
+      border-color: #bfdbfe;
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    .icon-shape {
+      width: 18px;
+      height: 18px;
+      display: inline-block;
+      color: currentColor;
+    }
+
+    .page {
+      display: grid;
+      grid-template-columns: 250px minmax(0, 1fr);
+      gap: 24px;
+      width: min(var(--max), calc(100% - 40px));
+      margin: 28px auto 80px;
+      align-items: start;
+    }
+
+    .rail {
+      position: sticky;
+      top: 82px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .progress-box {
+      padding: 16px;
+      border-bottom: 1px solid var(--soft-line);
+    }
+
+    .progress-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .meter {
+      height: 10px;
+      border-radius: 999px;
+      background: #e8edf5;
+      overflow: hidden;
+    }
+
+    .meter span {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--teal), var(--blue));
+      transition: width 0.2s ease;
+    }
+
+    .step-nav {
+      display: grid;
+      padding: 8px;
+      gap: 4px;
+    }
+
+    .step-nav a {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: var(--radius);
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .step-nav a:hover,
+    .step-nav a.active {
+      background: #eef6ff;
+      color: #164e9f;
+    }
+
+    .step-number {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      background: var(--blue);
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .content {
+      min-width: 0;
+    }
+
+    .intro {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+      gap: 22px;
+      align-items: stretch;
+      margin-bottom: 22px;
+    }
+
+    .intro-main,
+    .intro-note {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .intro-main {
+      padding: 30px;
+      min-height: 330px;
+      display: grid;
+      align-content: center;
+      gap: 20px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .intro-main::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(120deg, rgba(37, 99, 235, 0.08), transparent 42%),
+        linear-gradient(300deg, rgba(15, 118, 110, 0.08), transparent 46%);
+      pointer-events: none;
+    }
+
+    .intro-main > * {
+      position: relative;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      gap: 8px;
+      color: var(--teal);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 4px 9px;
+      border: 1px solid #99f6e4;
+      background: #f0fdfa;
+      border-radius: 999px;
+    }
+
+    h1,
+    h2,
+    h3 {
+      line-height: 1.35;
+      margin: 0;
+    }
+
+    h1 {
+      font-size: 34px;
+      max-width: 12em;
+    }
+
+    .lead {
+      max-width: 680px;
+      color: #344054;
+      font-size: 16px;
+      margin: 0;
+    }
+
+    .intro-note {
+      padding: 22px;
+      display: grid;
+      align-content: center;
+      gap: 16px;
+    }
+
+    .quick-flow {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .quick-flow li {
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      gap: 10px;
+      align-items: start;
+      padding: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--soft-line);
+      border-radius: var(--radius);
+      font-size: 14px;
+    }
+
+    .quick-flow b {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #e0f2fe;
+      color: #075985;
+      font-size: 13px;
+    }
+
+    section.stage {
+      scroll-margin-top: 82px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+      overflow: hidden;
+    }
+
+    .stage-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 16px;
+      align-items: center;
+      padding: 24px;
+      border-bottom: 1px solid var(--soft-line);
+      background: linear-gradient(180deg, #fff, #fbfcff);
+    }
+
+    .stage-kicker {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .stage-title {
+      font-size: 25px;
+    }
+
+    .stage-summary {
+      margin: 8px 0 0;
+      color: #475467;
+      max-width: 760px;
+    }
+
+    .stage-badge {
+      border-radius: 999px;
+      background: #edf7ed;
+      color: var(--green);
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .stage-body {
+      padding: 24px;
+      display: grid;
+      gap: 22px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .info-panel,
+    .work-panel,
+    .example-card,
+    .video-card,
+    .capital-card,
+    .deep-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .info-panel,
+    .work-panel,
+    .capital-card,
+    .deep-card {
+      padding: 18px;
+    }
+
+    .info-panel h3,
+    .work-panel h3,
+    .capital-card h3,
+    .deep-card h3 {
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+
+    .info-panel p,
+    .work-panel p {
+      margin: 0 0 12px;
+      color: #475467;
+    }
+
+    .plain-list {
+      margin: 0;
+      padding-left: 1.2em;
+      color: #475467;
+    }
+
+    .plain-list li + li {
+      margin-top: 6px;
+    }
+
+    .video-card {
+      display: grid;
+      grid-template-rows: 146px auto;
+      min-height: 330px;
+    }
+
+    .video-thumb {
+      position: relative;
+      background: #111827;
+      overflow: hidden;
+    }
+
+    .video-visual {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.16), transparent 44%),
+        #172033;
+    }
+
+    .video-visual svg {
+      width: 82%;
+      max-width: 260px;
+      height: 112px;
+      display: block;
+    }
+
+    .video-visual.rebone {
+      background:
+        linear-gradient(135deg, rgba(20, 184, 166, 0.36), transparent 48%),
+        #16312f;
+    }
+
+    .video-visual.plane {
+      background:
+        linear-gradient(135deg, rgba(96, 165, 250, 0.35), transparent 48%),
+        #172554;
+    }
+
+    .video-visual.kimono {
+      background:
+        linear-gradient(135deg, rgba(244, 114, 182, 0.32), transparent 48%),
+        #3f1d38;
+    }
+
+    .play-mark {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+      display: grid;
+      place-items: center;
+      color: var(--blue);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.2);
+    }
+
+    .play-mark::before {
+      content: "";
+      width: 0;
+      height: 0;
+      border-top: 10px solid transparent;
+      border-bottom: 10px solid transparent;
+      border-left: 15px solid currentColor;
+      margin-left: 4px;
+    }
+
+    .video-body {
+      padding: 16px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .video-body h3 {
+      font-size: 16px;
+    }
+
+    .video-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 2px;
+    }
+
+    .tag-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #eef2ff;
+      color: #3730a3;
+      line-height: 1.5;
+    }
+
+    .tag.teal {
+      background: #ccfbf1;
+      color: #115e59;
+    }
+
+    .tag.amber {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .tag.rose {
+      background: #ffe4e6;
+      color: #9f1239;
+    }
+
+    .tag.green {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+      margin-bottom: 13px;
+    }
+
+    label,
+    .label {
+      font-weight: 700;
+      color: #344054;
+      font-size: 14px;
+    }
+
+    .hint {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      border: 1px solid #cfd6e3;
+      border-radius: var(--radius);
+      background: #fff;
+      color: var(--ink);
+      padding: 10px 12px;
+      outline: none;
+      min-height: 42px;
+    }
+
+    textarea {
+      min-height: 112px;
+      resize: vertical;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .capital-map {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(120px, 1fr));
+      gap: 10px;
+      align-items: stretch;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #f8fafc;
+      overflow-x: auto;
+    }
+
+    .capital-diagram {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #f8fafc;
+      overflow-x: auto;
+      padding: 14px;
+    }
+
+    .capital-diagram svg {
+      display: block;
+      min-width: 820px;
+      width: 100%;
+      height: auto;
+    }
+
+    .diagram-node rect {
+      fill: #fff;
+      stroke: #cfd6e3;
+      stroke-width: 2;
+      rx: 8;
+    }
+
+    .diagram-node.time rect {
+      stroke: var(--blue);
+      stroke-width: 4;
+    }
+
+    .diagram-node.human rect {
+      stroke: var(--teal);
+      stroke-width: 4;
+    }
+
+    .diagram-node.social rect {
+      stroke: var(--green);
+      stroke-width: 4;
+    }
+
+    .diagram-node.money rect {
+      stroke: var(--amber);
+      stroke-width: 4;
+    }
+
+    .diagram-node.well rect {
+      stroke: var(--rose);
+      stroke-width: 4;
+    }
+
+    .diagram-title {
+      font-size: 20px;
+      font-weight: 800;
+      fill: var(--ink);
+    }
+
+    .diagram-copy {
+      font-size: 13px;
+      fill: #475467;
+    }
+
+    .diagram-arrow {
+      fill: none;
+      stroke: #667085;
+      stroke-width: 3.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      marker-end: url(#arrow);
+    }
+
+    .diagram-arrow.well {
+      stroke: var(--rose);
+    }
+
+    .diagram-arrow.dotted {
+      stroke: #98a2b3;
+      stroke-dasharray: 8 9;
+    }
+
+    .diagram-label {
+      font-size: 12px;
+      font-weight: 700;
+      fill: #667085;
+    }
+
+    .diagram-caption {
+      margin: 12px 2px 0;
+      color: #475467;
+      font-size: 13px;
+    }
+
+    .capital-node {
+      min-width: 120px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: #fff;
+      padding: 13px;
+      display: grid;
+      gap: 5px;
+      position: relative;
+    }
+
+    .capital-node:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      right: -9px;
+      top: 50%;
+      width: 18px;
+      height: 18px;
+      transform: translateY(-50%) rotate(45deg);
+      border-top: 2px solid #98a2b3;
+      border-right: 2px solid #98a2b3;
+      background: transparent;
+      z-index: 2;
+    }
+
+    .capital-node b {
+      font-size: 15px;
+    }
+
+    .capital-node span {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .capital-node.time {
+      border-top: 5px solid var(--blue);
+    }
+
+    .capital-node.human {
+      border-top: 5px solid var(--teal);
+    }
+
+    .capital-node.social {
+      border-top: 5px solid var(--green);
+    }
+
+    .capital-node.money {
+      border-top: 5px solid var(--amber);
+    }
+
+    .capital-node.well {
+      border-top: 5px solid var(--rose);
+    }
+
+    .perspective-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(120px, 1fr));
+      gap: 10px;
+    }
+
+    .perspective {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px;
+      background: #fff;
+      min-height: 120px;
+    }
+
+    .perspective b {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--ink);
+    }
+
+    .perspective span {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .timeline-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid var(--soft-line);
+      padding: 9px;
+      vertical-align: top;
+      text-align: left;
+    }
+
+    th {
+      color: #344054;
+      font-size: 13px;
+      background: #f8fafc;
+    }
+
+    td:first-child,
+    th:first-child {
+      width: 52px;
+      text-align: center;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    td:nth-child(2) {
+      width: 110px;
+    }
+
+    td:nth-child(3) {
+      width: 240px;
+    }
+
+    .timeline-wrap input,
+    .timeline-wrap textarea {
+      border-color: transparent;
+      background: #f9fafb;
+    }
+
+    .timeline-wrap textarea {
+      min-height: 74px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 8px 0 14px;
+    }
+
+    .check-chip {
+      position: relative;
+    }
+
+    .check-chip input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .check-chip span {
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 11px;
+      background: #fff;
+      color: #475467;
+      font-size: 13px;
+      font-weight: 700;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .check-chip input:checked + span {
+      background: #e0f2fe;
+      border-color: #38bdf8;
+      color: #075985;
+    }
+
+    details {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      overflow: hidden;
+    }
+
+    summary {
+      cursor: pointer;
+      padding: 14px 16px;
+      font-weight: 700;
+      color: #344054;
+      background: #f8fafc;
+    }
+
+    .details-body {
+      padding: 16px;
+      border-top: 1px solid var(--soft-line);
+    }
+
+    .example-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 999px;
+      padding: 8px 12px;
+      cursor: pointer;
+      font-weight: 700;
+      color: #475467;
+    }
+
+    .tab-btn.active {
+      border-color: var(--blue);
+      color: var(--blue);
+      background: #eff6ff;
+    }
+
+    .example-card {
+      padding: 18px;
+      display: grid;
+      gap: 10px;
+      background: #fbfcff;
+    }
+
+    .example-card h3 {
+      font-size: 20px;
+    }
+
+    .example-card dl {
+      margin: 0;
+      display: grid;
+      gap: 8px;
+    }
+
+    .example-card div {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .example-card dt {
+      font-weight: 700;
+      color: #344054;
+    }
+
+    .example-card dd {
+      margin: 0;
+      color: #475467;
+    }
+
+    .example-gallery {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(160px, 1fr));
+      gap: 14px;
+    }
+
+    .example-thumb {
+      display: grid;
+      gap: 9px;
+      text-align: left;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      padding: 10px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .example-thumb:hover {
+      transform: translateY(-2px);
+      border-color: #93c5fd;
+      box-shadow: var(--shadow);
+    }
+
+    .example-thumb img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      object-position: top left;
+      border: 1px solid var(--soft-line);
+      border-radius: 6px;
+      background: #fff;
+      display: block;
+    }
+
+    .example-thumb b {
+      color: var(--ink);
+      line-height: 1.35;
+    }
+
+    .example-thumb span {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .capital-inputs {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(160px, 1fr));
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 3px;
+    }
+
+    .capital-card {
+      min-width: 160px;
+      display: grid;
+      gap: 10px;
+      align-content: start;
+    }
+
+    .capital-card textarea {
+      min-height: 135px;
+    }
+
+    .preview-sheet {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .preview-head {
+      padding: 18px;
+      border-bottom: 1px solid var(--soft-line);
+      background: #172033;
+      color: #fff;
+    }
+
+    .preview-head h3 {
+      font-size: 22px;
+    }
+
+    .preview-body {
+      padding: 18px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .preview-body h4 {
+      margin: 0 0 8px;
+      font-size: 17px;
+    }
+
+    .preview-body p {
+      margin: 0;
+      color: #475467;
+    }
+
+    .preview-list {
+      margin: 0;
+      padding-left: 1.2em;
+      color: #475467;
+    }
+
+    .preview-list li + li {
+      margin-top: 6px;
+    }
+
+    .empty {
+      color: #98a2b3;
+      font-style: italic;
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 50;
+      background: #172033;
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+    }
+
+    .modal[hidden] {
+      display: none;
+    }
+
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+    }
+
+    .modal-panel {
+      position: relative;
+      width: min(1060px, 100%);
+      max-height: min(88vh, 900px);
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      border-radius: var(--radius);
+      background: #fff;
+      box-shadow: 0 24px 90px rgba(15, 23, 42, 0.28);
+      overflow: hidden;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .modal-head h2 {
+      font-size: 19px;
+    }
+
+    .modal-body {
+      overflow: auto;
+      padding: 16px;
+      background: #f8fafc;
+    }
+
+    .viewer-image {
+      width: 100%;
+      height: auto;
+      display: block;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+
+    .transform-view {
+      display: grid;
+      gap: 16px;
+    }
+
+    .transform-lead {
+      margin: 0;
+      color: #475467;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .transform-flow {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(180px, 1fr));
+      gap: 10px;
+      align-items: stretch;
+      overflow-x: auto;
+    }
+
+    .flow-step {
+      min-width: 180px;
+      border: 1px solid var(--line);
+      border-top: 5px solid var(--blue);
+      border-radius: var(--radius);
+      background: #fff;
+      padding: 14px;
+      display: grid;
+      gap: 7px;
+      position: relative;
+    }
+
+    .flow-step:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      right: -8px;
+      top: 50%;
+      width: 16px;
+      height: 16px;
+      transform: translateY(-50%) rotate(45deg);
+      border-top: 2px solid #98a2b3;
+      border-right: 2px solid #98a2b3;
+      background: transparent;
+      z-index: 1;
+    }
+
+    .flow-step.human {
+      border-top-color: var(--teal);
+    }
+
+    .flow-step.social {
+      border-top-color: var(--green);
+    }
+
+    .flow-step.money {
+      border-top-color: var(--amber);
+    }
+
+    .flow-step b {
+      color: var(--ink);
+    }
+
+    .flow-step span {
+      color: #475467;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 1040px) {
+      .page,
+      .intro {
+        grid-template-columns: 1fr;
+      }
+
+      .rail {
+        position: static;
+        order: -1;
+      }
+
+      .step-nav {
+        grid-template-columns: repeat(4, minmax(130px, 1fr));
+        overflow-x: auto;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .topbar {
+        align-items: stretch;
+        flex-direction: column;
+        padding: 12px 14px;
+      }
+
+      .top-actions {
+        justify-content: flex-start;
+      }
+
+      .page {
+        width: min(100% - 24px, var(--max));
+        margin-top: 18px;
+      }
+
+      .intro-main {
+        padding: 22px;
+        min-height: auto;
+      }
+
+      h1 {
+        font-size: 27px;
+      }
+
+      .stage-head {
+        grid-template-columns: 1fr;
+        padding: 20px;
+      }
+
+      .stage-body {
+        padding: 18px;
+      }
+
+      .grid-2,
+      .grid-3,
+      .perspective-grid,
+      .example-gallery {
+        grid-template-columns: 1fr;
+      }
+
+      .step-nav {
+        grid-template-columns: repeat(2, minmax(140px, 1fr));
+      }
+
+      .capital-map,
+      .capital-inputs {
+        grid-template-columns: repeat(5, 170px);
+      }
+
+      .transform-flow {
+        grid-template-columns: repeat(4, 210px);
+      }
+
+      .example-card div {
+        grid-template-columns: 1fr;
+        gap: 3px;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+
+      .topbar,
+      .rail,
+      .intro,
+      .toast,
+      .modal,
+      .no-print {
+        display: none !important;
+      }
+
+      .page {
+        display: block;
+        width: 100%;
+        margin: 0;
+      }
+
+      section.stage {
+        box-shadow: none;
+        border: 0;
+        margin: 0 0 18px;
+        break-inside: avoid;
+      }
+
+      .stage-head,
+      .stage-body {
+        padding: 12px 0;
+      }
+
+      input,
+      textarea {
+        border: 1px solid #d0d5dd;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"></div>
+      <div>
+        <strong>ライフヒストリー探究</strong>
+        <span>時間を価値に変える人生の読み解き</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn" type="button" id="copyBtn" title="まとめをコピー">
+        <svg class="icon-shape" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="8" y="8" width="11" height="11" rx="2" stroke="currentColor" stroke-width="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1" stroke="currentColor" stroke-width="2"></path>
+        </svg>
+        まとめをコピー
+      </button>
+      <button class="btn" type="button" id="printBtn" title="印刷">
+        <svg class="icon-shape" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M6 9V3h12v6" stroke="currentColor" stroke-width="2"></path>
+          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" stroke="currentColor" stroke-width="2"></path>
+          <path d="M6 14h12v7H6z" stroke="currentColor" stroke-width="2"></path>
+        </svg>
+        印刷
+      </button>
+      <button class="btn danger" type="button" id="resetBtn" title="入力を消す">
+        <svg class="icon-shape" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M3 6h18" stroke="currentColor" stroke-width="2"></path>
+          <path d="M8 6V4h8v2" stroke="currentColor" stroke-width="2"></path>
+          <path d="M6 6l1 15h10l1-15" stroke="currentColor" stroke-width="2"></path>
+        </svg>
+        入力を消す
+      </button>
+    </div>
+  </header>
+
+  <div class="page">
+    <aside class="rail" aria-label="活動の進行">
+      <div class="progress-box">
+        <div class="progress-label">
+          <span>進み具合</span>
+          <strong id="progressText">0%</strong>
+        </div>
+        <div class="meter" aria-hidden="true"><span id="progressBar"></span></div>
+      </div>
+      <nav class="step-nav">
+        <a href="#watch" class="active"><span class="step-number">1</span><span>高校生の探究を見る</span></a>
+        <a href="#capital"><span class="step-number">2</span><span>資本変換をつかむ</span></a>
+        <a href="#choose"><span class="step-number">3</span><span>人物を決める</span></a>
+        <a href="#timeline"><span class="step-number">4</span><span>出来事10選</span></a>
+        <a href="#deep"><span class="step-number">5</span><span>3つ深掘り</span></a>
+        <a href="#map"><span class="step-number">6</span><span>資本変換マップ</span></a>
+        <a href="#share"><span class="step-number">7</span><span>共有準備</span></a>
+      </nav>
+    </aside>
+
+    <main class="content">
+      <div class="intro">
+        <div class="intro-main">
+          <span class="eyebrow">探究は、人生を動かす力になる</span>
+          <h1>一人の人生をたどり、価値が生まれる流れを読み解こう。</h1>
+          <p class="lead">ライフヒストリー探究では、あなたが「おもしろい」と感じた人物の人生を調べます。出来事を年齢順に並べ、重要な場面を深掘りし、最後に「時間がどんな価値へ変わったのか」をまとめます。</p>
+        </div>
+        <div class="intro-note">
+          <h2 class="stage-title">今日の流れ</h2>
+          <ol class="quick-flow">
+            <li><b>見る</b><span>高校生の探究から、どんな価値が生まれたか考える。</span></li>
+            <li><b>選ぶ</b><span>調べたい人物を決め、その人の人生をたどる。</span></li>
+            <li><b>作る</b><span>10個の出来事、3つの深掘り、資本変換マップを完成させる。</span></li>
+            <li><b>語る</b><span>その人物から学んだことを、自分の時間の使い方につなげる。</span></li>
+          </ol>
+        </div>
+      </div>
+
+      <section class="stage" id="watch" data-stage>
+        <div class="stage-head">
+          <div>
+            <div class="stage-kicker">STEP 1</div>
+            <h2 class="stage-title">高校生の探究を見る</h2>
+            <p class="stage-summary">探究は特別な人だけのものではありません。まずは、同じ高校生が時間を使って何を調べ、どんな価値を生み出したのかを見ます。</p>
+          </div>
+          <span class="stage-badge">価値創造を探す</span>
+        </div>
+        <div class="stage-body">
+          <div class="grid-3">
+            <article class="video-card">
+              <a class="video-thumb" href="https://youtu.be/klTslSKYZSw?si=7Rh-LmV6siK9cCgs" target="_blank" rel="noopener" aria-label="Re BONEプロジェクトを開く">
+                <div class="video-visual rebone" aria-hidden="true">
+                  <svg viewBox="0 0 280 130" role="img">
+                    <path d="M24 96c38-40 70-40 108 0s70 40 124 0" fill="none" stroke="rgba(255,255,255,.72)" stroke-width="7" stroke-linecap="round"></path>
+                    <path d="M48 88c14-32 34-50 60-55 28-5 55 8 80 38" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="5" stroke-linecap="round"></path>
+                    <path d="M102 72h78" stroke="#fff" stroke-width="10" stroke-linecap="round"></path>
+                    <circle cx="94" cy="72" r="15" fill="none" stroke="#fff" stroke-width="9"></circle>
+                    <circle cx="188" cy="72" r="15" fill="none" stroke="#fff" stroke-width="9"></circle>
+                    <path d="M142 32c16 8 25 21 25 38-22-5-36-17-43-36 6-4 12-5 18-2Z" fill="rgba(20,184,166,.92)"></path>
+                  </svg>
+                </div>
+                <span class="play-mark" aria-hidden="true"></span>
+              </a>
+              <div class="video-body">
+                <div class="tag-row"><span class="tag teal">自然</span><span class="tag amber">命の利活用</span></div>
+                <h3>ヒトとケモノをつなぐ Re BONE プロジェクト</h3>
+                <p>鳥獣被害と廃棄される命に向き合い、骨の利活用やワークショップへ広げた探究です。</p>
+              </div>
+            </article>
+            <article class="video-card">
+              <a class="video-thumb" href="https://youtu.be/O9SKt0F1r_M?si=jlAD_j1eTF-Ftawe" target="_blank" rel="noopener" aria-label="飛行機班の発表を開く">
+                <div class="video-visual plane" aria-hidden="true">
+                  <svg viewBox="0 0 280 130" role="img">
+                    <path d="M28 100h224" stroke="rgba(255,255,255,.25)" stroke-width="4" stroke-linecap="round"></path>
+                    <path d="M42 86c43-42 94-55 153-40" fill="none" stroke="rgba(255,255,255,.52)" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 11"></path>
+                    <path d="M70 70 226 26l-58 76-28-35-40 39-8-44Z" fill="#fff"></path>
+                    <path d="M140 67 226 26l-58 76Z" fill="rgba(96,165,250,.92)"></path>
+                    <circle cx="82" cy="97" r="6" fill="rgba(255,255,255,.75)"></circle>
+                    <circle cx="113" cy="88" r="6" fill="rgba(255,255,255,.75)"></circle>
+                    <circle cx="145" cy="80" r="6" fill="rgba(255,255,255,.75)"></circle>
+                  </svg>
+                </div>
+                <span class="play-mark" aria-hidden="true"></span>
+              </a>
+              <div class="video-body">
+                <div class="tag-row"><span class="tag">実験</span><span class="tag green">仮説検証</span></div>
+                <h3>城南高校 飛行機班の探究</h3>
+                <p>翼面積と飛行距離の関係を、模型づくりと大量の実験データから考えた探究です。</p>
+              </div>
+            </article>
+            <article class="video-card">
+              <a class="video-thumb" href="https://youtu.be/46Dp9dlZLMg?si=CSAYm1hggDZV6Ud9" target="_blank" rel="noopener" aria-label="着物で学校生活を開く">
+                <div class="video-visual kimono" aria-hidden="true">
+                  <svg viewBox="0 0 280 130" role="img">
+                    <path d="M87 28h106l37 38-28 31-23-21v38H101V76L78 97 50 66Z" fill="#fff"></path>
+                    <path d="M104 28 140 64l36-36" fill="none" stroke="rgba(244,114,182,.95)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path>
+                    <path d="M140 64v50" stroke="rgba(244,114,182,.95)" stroke-width="7" stroke-linecap="round"></path>
+                    <path d="M112 86h56" stroke="rgba(63,29,56,.48)" stroke-width="7" stroke-linecap="round"></path>
+                    <path d="M64 37h30M199 43h31M197 103h27" stroke="rgba(255,255,255,.56)" stroke-width="5" stroke-linecap="round"></path>
+                  </svg>
+                </div>
+                <span class="play-mark" aria-hidden="true"></span>
+              </a>
+              <div class="video-body">
+                <div class="tag-row"><span class="tag rose">文化</span><span class="tag amber">実地検証</span></div>
+                <h3>着物で学校生活を送る探究</h3>
+                <p>好きな伝統衣装を日常で着ると何が起きるのか、学校生活の中で確かめた探究です。</p>
+              </div>
+            </article>
+          </div>
+          <div class="work-panel">
+            <h3>メモ</h3>
+            <div class="grid-2">
+              <label class="field">見た動画
+                <select data-save="videoWatched">
+                  <option value="">選択してください</option>
+                  <option>Re BONEプロジェクト</option>
+                  <option>城南高校 飛行機班</option>
+                  <option>着物で学校生活</option>
+                  <option>複数見た</option>
+                </select>
+              </label>
+              <label class="field">生み出していた価値
+                <input data-save="videoValue" placeholder="例：捨てられる骨に新しい使い道をつくった">
+              </label>
+            </div>
+            <label class="field">気づいたこと
+              <textarea data-save="videoNotice" placeholder="何に時間を使い、どんな能力やつながりが生まれていたかを書いてみよう。"></textarea>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <section class="stage" id="capital" data-stage>
+        <div class="stage-head">
+          <div>
+            <div class="stage-kicker">STEP 2</div>
+            <h2 class="stage-title">資本変換をつかむ</h2>
+            <p class="stage-summary">人生のスタート地点にあるのは「時間」です。時間を使うことで、能力、信用、成果、幸福へと形が変わっていきます。</p>
+          </div>
+          <span class="stage-badge">人生の見取り図</span>
+        </div>
+        <div class="stage-body">
+          <div class="capital-map" aria-label="資本変換の流れ">
+            <div class="capital-node time"><b>時間資本</b><span>1日24時間。何に使うかが出発点。</span></div>
+            <div class="capital-node human"><b>人的資本</b><span>知識、技術、経験、考える力。</span></div>
+            <div class="capital-node social"><b>社会資本</b><span>信用、仲間、評判、ネットワーク。</span></div>
+            <div class="capital-node money"><b>金融資本</b><span>お金、地位、事業、資産。</span></div>
+            <div class="capital-node well"><b>ウェル・ビーイング</b><span>自分や社会の良い状態、幸福、遺産。</span></div>
+          </div>
+          <div class="grid-2">
+            <div class="info-panel">
+              <h3>大切な見方</h3>
+              <ul class="plain-list">
+                <li>時間をそのままお金に変えるだけでは、価値は積み上がりにくい。</li>
+                <li>時間を能力や経験に変え、それを他者のために使うと信用やつながりが生まれる。</li>
+                <li>お金や地位はゴールではなく、幸福や社会への価値につなげるための手段になる。</li>
+              </ul>
+            </div>
+            <div class="work-panel">
+              <h3>自分の学校生活で考える</h3>
+              <label class="field">最近、時間を使っていること
+                <input data-save="myTime" placeholder="例：部活動、定期考査の勉強、文化祭準備">
+              </label>
+              <label class="field">そこから生まれそうな力やつながり
+                <textarea data-save="myCapital" placeholder="例：技術が上がる、仲間と協力できる、先生や先輩から信頼される"></textarea>
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="stage" id="choose" data-stage>
+        <div class="stage-head">
+          <div>
+            <div class="stage-kicker">STEP 3</div>
+            <h2 class="stage-title">人物を決める</h2>
+            <p class="stage-summary">調べる人物は、有名かどうかより「その人生を追いかけてみたい」と思えるかが大切です。変化や葛藤が見える人物ほど、深い探究になります。</p>
+          </div>
+          <span class="stage-badge">おもしろいを起点に</span>
+        </div>
+        <div class="stage-body">
+          <div class="grid-2">
+            <div class="info-panel">
+              <h3>選び方の目安</h3>
+              <ul class="plain-list">
+                <li>人生の途中で、大きな転機や挑戦がある。</li>
+                <li>本人の言葉、インタビュー、伝記、記事など、調べる材料がある。</li>
+                <li>自分の興味や将来、今の社会とどこかでつながる。</li>
+                <li>成功だけでなく、失敗や葛藤も追えそうである。</li>
+              </ul>
+            </div>
+            <div class="work-panel">
+              <h3>候補メモ</h3>
+              <label class="field">調べる人物
+                <input data-save="personName" placeholder="例：大谷翔平、杉原千畝、好きな起業家、研究者、表現者">
+              </label>
+              <label class="field">選んだ理由
+                <textarea data-save="personReason" placeholder="なぜその人の人生を追いかけたいと思ったのか。"></textarea>
+              </label>
+            </div>
+          </div>
+          <div class="grid-2">
+            <label class="field">調査キーワード
+              <textarea data-save="researchKeywords" placeholder="人物名、生い立ち、転機、名言、インタビュー、失敗、社会貢献など"></textarea>
+            </label>
+            <label class="field">使った資料
+              <textarea data-save="sources" placeholder="本、公式サイト、インタビュー動画、新聞記事など。あとで確認できるように記録しておこう。"></textarea>
+            </label>
+          </div>
+          <details>
+            <summary>インタビュー・疑似インタビューの質問例</summary>
+            <div class="details-body">
+              <ul class="plain-list">
+                <li>10代から20代前半に、何へ一番時間を使っていましたか。</li>
+                <li>人生の考え方が変わった出来事は何ですか。</li>
+                <li>支えてくれた人、影響を受けた言葉はありますか。</li>
+                <li>あなたが社会に残したい価値は何ですか。</li>
+                <li>生成AIを使う場合、返答は本人の発言ではありません。必ず資料で確かめます。</li>
+              </ul>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section class="stage" id="timeline" data-stage>
+        <div class="stage-head">
+          <div>
+            <div class="stage-kicker">STEP 4</div>
+            <h2 class="stage-title">人生の出来事10選を作る</h2>
+            <p class="stage-summary">単なる年表ではなく、その人物の「変化」が追える10個を選びます。年齢、出来事、何が変わったのかをセットで整理しましょう。</p>
+          </div>
+          <span class="stage-badge">変化が見える年表</span>
+        </div>
+        <div class="stage-body">
+          <div class="timeline-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>No.</th>
+                  <th>年齢</th>
+                  <th>出来事</th>
+                  <th>概要</th>
+                  <th>この出来事で変わったこと</th>
+                </tr>
+              </thead>
+              <tbody id="timelineRows"></tbody>
+            </table>
+          </div>
+          <details>
+            <summary>成果物例から見る、10選の作り方</summary>
+            <div class="details-body">
+              <div class="example-tabs no-print" role="tablist" aria-label="見本の人物">
+                <button class="tab-btn active" type="button" data-example="sugihara">杉原千畝</button>
+                <button class="tab-btn" type="button" data-example="izumo">出雲充</button>
+                <button class="tab-btn" type="button" data-example="otani">大谷翔平</button>
+              </div>
+              <div class="example-card" id="exampleCard"></div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section class="stage" id="deep" data-stage>
+        <div class="stage-head">
+          <div>
+            <div class="stage-kicker">STEP 5</div>
+            <h2 class="stage-title">重要な出来事を3つ深掘りする</h2>
+            <p class="stage-summary">10個の出来事から、自分が重要だと思う3つを選びます。5つの視点を使うと、偉大な成果の裏にある環境、出会い、言葉、葛藤、遺産が見えてきます。</p>
+          </div>
+          <span class="stage-badge">5つの視点</span>
+        </div>
+        <div class="stage-body">
+          <div class="perspective-grid">
+            <div class="perspective"><b>環境</b><span>幼少期の育ち、時代背景、置かれた場所や条件。</span></div>
+            <div class="perspective"><b>師や友</b><span>師匠、ライバル、家族、仲間などの存在。</span></div>
+            <div class="perspective"><b>言葉</b><span>名言、手紙、日記、周囲から受け取った言葉。</span></div>
+            <div class="perspective"><b>転機</b><span>人生観や進路が大きく変わった出来事。</span></div>
+            <div class="perspective"><b>遺産</b><span>現代社会や自分に残した影響、価値。</span></div>
+          </div>
+          <div class="grid-3" id="deepRows"></div>
+        </div>
+      </section>
+
+      <section class="stage" id="map" data-stage>
+        <div class="stage-head">
+          <div>
+            <div class="stage-kicker">STEP 6</div>
+            <h2 class="stage-title">資本変換マップにまとめる</h2>
+            <p class="stage-summary">その人物が、最初に持っていた時間をどんな力に変え、誰との信用やつながりに変え、最後にどんな幸福や遺産へ向かったのかを構造化します。</p>
+          </div>
+          <span class="stage-badge">人生のメカニズム</span>
+        </div>
+        <div class="stage-body">
+          <div class="capital-inputs">
+            <div class="capital-card">
+              <h3>時間資本</h3>
+              <label class="field">何に時間を使ったか
+                <textarea data-save="capTime" placeholder="例：猛勉強、現地調査、練習、研究、作品づくり"></textarea>
+              </label>
+            </div>
+            <div class="capital-card">
+              <h3>人的資本</h3>
+              <label class="field">どんな力になったか
+                <textarea data-save="capHuman" placeholder="例：語学力、技術、知識、分析力、表現力"></textarea>
+              </label>
+            </div>
+            <div class="capital-card">
+              <h3>社会資本</h3>
+              <label class="field">誰との信用やつながりになったか
+                <textarea data-save="capSocial" placeholder="例：仲間、師匠、ファン、地域、企業、支援者"></textarea>
+              </label>
+            </div>
+            <div class="capital-card">
+              <h3>金融資本</h3>
+              <label class="field">成果や資金、地位は何か
+                <textarea data-save="capMoney" placeholder="例：事業化、契約、売上、地位、活動資金"></textarea>
+              </label>
+            </div>
+            <div class="capital-card">
+              <h3>ウェル・ビーイング</h3>
+              <label class="field">幸福や遺産は何か
+                <textarea data-save="capWell" placeholder="例：社会課題の解決、未来への貢献、自分らしい生き方"></textarea>
+              </label>
+            </div>
+          </div>
+          <label class="field">資本変換の解説文
+            <textarea data-save="capitalExplanation" placeholder="その人物の人生で、時間がどのように価値へ変わったのかを、矢印の流れに沿って説明しよう。"></textarea>
+          </label>
+        </div>
+      </section>
+
+      <section class="stage" id="share" data-stage>
+        <div class="stage-head">
+          <div>
+            <div class="stage-kicker">STEP 7</div>
+            <h2 class="stage-title">共有の準備をする</h2>
+            <p class="stage-summary">最後に、その人物から学んだことを自分の時間の使い方へつなげます。班やクラスで話すときは、年表を全部読むより「一番伝えたい変化」を中心に語ります。</p>
+          </div>
+          <span class="stage-badge">自分に返す</span>
+        </div>
+        <div class="stage-body">
+          <div class="grid-2">
+            <label class="field">発表で一番伝えたいこと
+              <textarea data-save="mainMessage" placeholder="この人物の人生で、一番おもしろいと思った変化や資本変換は何か。"></textarea>
+            </label>
+            <label class="field">自分の時間資本をどう使いたいか
+              <textarea data-save="myNextTime" placeholder="この探究を踏まえて、これから自分の時間を何に投資してみたいか。"></textarea>
+            </label>
+          </div>
+          <div class="preview-sheet" aria-live="polite">
+            <div class="preview-head">
+              <h3 id="previewTitle">ライフヒストリー探究 成果物</h3>
+            </div>
+            <div class="preview-body" id="previewBody"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const storageKey = "life-history-inquiry-v1";
+    const timelineCount = 10;
+    const deepCount = 3;
+    const perspectiveNames = ["環境", "師や友", "言葉", "転機", "遺産"];
+
+    const examples = {
+      sugihara: {
+        title: "杉原千畝",
+        timeline: "外務省留学生試験、満州国国務院の辞職、リトアニアでの命のビザ発行など、良心と職務の葛藤が見える出来事を選ぶ。",
+        deep: "19歳のハルビン赴任は環境と転機、36歳の辞職は環境と言葉、40歳のビザ発行は師や友と遺産で深掘りできる。",
+        capital: "時間資本を語学習得と国際感覚に投資し、外交官としての人的資本を獲得。立場を人命救助に使い、世界的な信頼と人類全体のウェル・ビーイングへつなげた。"
+      },
+      izumo: {
+        title: "出雲充",
+        timeline: "バングラデシュでの栄養問題との遭遇、ミドリムシとの出会い、会社創業、500社以上への営業、上場とGENKIプログラムなどを並べる。",
+        deep: "19歳の現地体験は環境と転機、25歳の大量培養成功は師や友と環境、34歳の社会貢献は言葉と遺産で深掘りできる。",
+        capital: "時間資本を現地調査と学びに使い、栄養問題の本質を見抜く力へ変換。研究者や企業との社会資本を広げ、得た金融資本を栄養改善や環境保全に再投資した。"
+      },
+      otani: {
+        title: "大谷翔平",
+        timeline: "目標達成シート、日本ハムでの二刀流、メジャー移籍、手術とリハビリ、MVP、WBC、ドジャース移籍、社会貢献などを追う。",
+        deep: "15歳の目標達成シートは師や友と言葉、18歳の二刀流選択は転機と言葉、24歳の手術は転機と遺産で深掘りできる。",
+        capital: "高校時代の時間を練習、睡眠、食事へ徹底投資し、唯一無二の人的資本を獲得。野球への敬意と人間性で社会資本を築き、金融資本を未来の野球界や子どもたちへ返している。"
+      }
+    };
+
+    function createRows() {
+      const timeline = document.getElementById("timelineRows");
+      for (let i = 1; i <= timelineCount; i += 1) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${i}</td>
+          <td><input data-save="tl${i}Age" aria-label="${i}番目の年齢" placeholder="例：15歳"></td>
+          <td><textarea data-save="tl${i}Event" aria-label="${i}番目の出来事" placeholder="出来事名"></textarea></td>
+          <td><textarea data-save="tl${i}Summary" aria-label="${i}番目の概要" placeholder="何が起きたか"></textarea></td>
+          <td><textarea data-save="tl${i}Change" aria-label="${i}番目で変わったこと" placeholder="能力、考え方、つながり、社会への影響など"></textarea></td>
+        `;
+        timeline.appendChild(tr);
+      }
+
+      const deep = document.getElementById("deepRows");
+      for (let i = 1; i <= deepCount; i += 1) {
+        const card = document.createElement("article");
+        card.className = "deep-card";
+        const checks = perspectiveNames.map(name => `
+          <label class="check-chip">
+            <input type="checkbox" data-save="deep${i}${name}" value="${name}">
+            <span>${name}</span>
+          </label>
+        `).join("");
+        card.innerHTML = `
+          <h3>深掘り ${i}</h3>
+          <label class="field">出来事
+            <input data-save="deep${i}Event" placeholder="例：15歳、目標達成シートとの出会い">
+          </label>
+          <div class="label">該当する視点</div>
+          <div class="checkbox-row">${checks}</div>
+          <label class="field">詳しい説明
+            <textarea data-save="deep${i}Text" placeholder="なぜ重要なのか。どんな環境、出会い、言葉、転機、遺産があるのか。"></textarea>
+          </label>
+        `;
+        deep.appendChild(card);
+      }
+    }
+
+    function loadState() {
+      const raw = localStorage.getItem(storageKey);
+      if (!raw) return {};
+      try {
+        return JSON.parse(raw);
+      } catch {
+        return {};
+      }
+    }
+
+    function saveState() {
+      const state = {};
+      document.querySelectorAll("[data-save]").forEach(el => {
+        const key = el.dataset.save;
+        if (el.type === "checkbox") {
+          state[key] = el.checked;
+        } else {
+          state[key] = el.value;
+        }
+      });
+      localStorage.setItem(storageKey, JSON.stringify(state));
+      updateProgress();
+      updatePreview();
+    }
+
+    function restoreState() {
+      const state = loadState();
+      document.querySelectorAll("[data-save]").forEach(el => {
+        const key = el.dataset.save;
+        if (!(key in state)) return;
+        if (el.type === "checkbox") {
+          el.checked = Boolean(state[key]);
+        } else {
+          el.value = state[key];
+        }
+      });
+      updateProgress();
+      updatePreview();
+    }
+
+    function value(key) {
+      const el = document.querySelector(`[data-save="${CSS.escape(key)}"]`);
+      if (!el) return "";
+      if (el.type === "checkbox") return el.checked ? el.value : "";
+      return el.value.trim();
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function textOrEmpty(str) {
+      const clean = escapeHtml(str);
+      return clean || '<span class="empty">未記入</span>';
+    }
+
+    function collectTimeline() {
+      const rows = [];
+      for (let i = 1; i <= timelineCount; i += 1) {
+        const age = value(`tl${i}Age`);
+        const event = value(`tl${i}Event`);
+        const summary = value(`tl${i}Summary`);
+        const change = value(`tl${i}Change`);
+        if (age || event || summary || change) {
+          rows.push({ i, age, event, summary, change });
+        }
+      }
+      return rows;
+    }
+
+    function collectDeep() {
+      const rows = [];
+      for (let i = 1; i <= deepCount; i += 1) {
+        const event = value(`deep${i}Event`);
+        const text = value(`deep${i}Text`);
+        const perspectives = perspectiveNames.filter(name => value(`deep${i}${name}`));
+        if (event || text || perspectives.length) {
+          rows.push({ i, event, perspectives, text });
+        }
+      }
+      return rows;
+    }
+
+    function updatePreview() {
+      const person = value("personName") || "調べた人物";
+      document.getElementById("previewTitle").textContent = `${person}のライフヒストリー探究`;
+      const timeline = collectTimeline();
+      const deep = collectDeep();
+      const capItems = [
+        ["時間資本", value("capTime")],
+        ["人的資本", value("capHuman")],
+        ["社会資本", value("capSocial")],
+        ["金融資本", value("capMoney")],
+        ["ウェル・ビーイング", value("capWell")]
+      ];
+
+      const timelineHtml = timeline.length
+        ? `<ol class="preview-list">${timeline.map(row => `<li><b>${textOrEmpty(row.age)} ${textOrEmpty(row.event)}</b><br>${textOrEmpty(row.summary)}<br><span>${textOrEmpty(row.change)}</span></li>`).join("")}</ol>`
+        : '<p class="empty">出来事10選を記入すると、ここに表示されます。</p>';
+
+      const deepHtml = deep.length
+        ? `<ol class="preview-list">${deep.map(row => `<li><b>${textOrEmpty(row.event)}</b><br>視点：${row.perspectives.length ? row.perspectives.map(escapeHtml).join("、") : '<span class="empty">未選択</span>'}<br>${textOrEmpty(row.text)}</li>`).join("")}</ol>`
+        : '<p class="empty">深掘りを記入すると、ここに表示されます。</p>';
+
+      const capHtml = `<ol class="preview-list">${capItems.map(([label, body]) => `<li><b>${label}</b><br>${textOrEmpty(body)}</li>`).join("")}</ol>`;
+
+      document.getElementById("previewBody").innerHTML = `
+        <section>
+          <h4>1. 選んだ理由</h4>
+          <p>${textOrEmpty(value("personReason"))}</p>
+        </section>
+        <section>
+          <h4>2. 人生の出来事10選</h4>
+          ${timelineHtml}
+        </section>
+        <section>
+          <h4>3. 重要な出来事の深掘り</h4>
+          ${deepHtml}
+        </section>
+        <section>
+          <h4>4. 資本変換プロセス</h4>
+          ${capHtml}
+          <p>${textOrEmpty(value("capitalExplanation"))}</p>
+        </section>
+        <section>
+          <h4>5. 自分への接続</h4>
+          <p><b>伝えたいこと：</b>${textOrEmpty(value("mainMessage"))}</p>
+          <p><b>自分の時間資本：</b>${textOrEmpty(value("myNextTime"))}</p>
+        </section>
+      `;
+    }
+
+    function updateProgress() {
+      const requiredKeys = [
+        "videoValue", "myTime", "personName", "personReason", "sources",
+        "capTime", "capHuman", "capSocial", "capWell", "capitalExplanation",
+        "mainMessage", "myNextTime"
+      ];
+      for (let i = 1; i <= timelineCount; i += 1) {
+        requiredKeys.push(`tl${i}Age`, `tl${i}Event`, `tl${i}Summary`);
+      }
+      for (let i = 1; i <= deepCount; i += 1) {
+        requiredKeys.push(`deep${i}Event`, `deep${i}Text`);
+      }
+      const filled = requiredKeys.filter(key => value(key)).length;
+      const percent = Math.round((filled / requiredKeys.length) * 100);
+      document.getElementById("progressText").textContent = `${percent}%`;
+      document.getElementById("progressBar").style.width = `${percent}%`;
+    }
+
+    function renderExample(id) {
+      const item = examples[id] || examples.sugihara;
+      document.getElementById("exampleCard").innerHTML = `
+        <h3>${escapeHtml(item.title)}</h3>
+        <dl>
+          <div><dt>10選</dt><dd>${escapeHtml(item.timeline)}</dd></div>
+          <div><dt>深掘り</dt><dd>${escapeHtml(item.deep)}</dd></div>
+          <div><dt>資本変換</dt><dd>${escapeHtml(item.capital)}</dd></div>
+        </dl>
+      `;
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.example === id);
+      });
+    }
+
+    function buildPlainText() {
+      const timeline = collectTimeline()
+        .map(row => `${row.i}. ${row.age} ${row.event}\n   概要：${row.summary}\n   変化：${row.change}`)
+        .join("\n");
+      const deep = collectDeep()
+        .map(row => `${row.i}. ${row.event}\n   視点：${row.perspectives.join("、") || "未選択"}\n   説明：${row.text}`)
+        .join("\n");
+      return [
+        `ライフヒストリー探究：${value("personName") || "未記入"}`,
+        "",
+        `選んだ理由：${value("personReason")}`,
+        "",
+        "1. 人生の出来事10選",
+        timeline,
+        "",
+        "2. 深掘りする3つの出来事",
+        deep,
+        "",
+        "3. 資本変換プロセス",
+        `時間資本：${value("capTime")}`,
+        `人的資本：${value("capHuman")}`,
+        `社会資本：${value("capSocial")}`,
+        `金融資本：${value("capMoney")}`,
+        `ウェル・ビーイング：${value("capWell")}`,
+        `解説：${value("capitalExplanation")}`,
+        "",
+        "4. 自分への接続",
+        `伝えたいこと：${value("mainMessage")}`,
+        `自分の時間資本：${value("myNextTime")}`,
+        "",
+        `使った資料：${value("sources")}`
+      ].join("\n");
+    }
+
+    async function copySummary() {
+      const text = buildPlainText();
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("まとめをコピーしました。");
+      } catch {
+        const area = document.createElement("textarea");
+        area.value = text;
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand("copy");
+        area.remove();
+        showToast("まとめをコピーしました。");
+      }
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function setupNavigation() {
+      const links = [...document.querySelectorAll(".step-nav a")];
+      const sections = [...document.querySelectorAll("[data-stage]")];
+      const observer = new IntersectionObserver(entries => {
+        const visible = entries
+          .filter(entry => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (!visible) return;
+        links.forEach(link => {
+          link.classList.toggle("active", link.getAttribute("href") === `#${visible.target.id}`);
+        });
+      }, { rootMargin: "-25% 0px -60% 0px", threshold: [0.1, 0.3, 0.6] });
+      sections.forEach(section => observer.observe(section));
+    }
+
+    function setupEvents() {
+      document.addEventListener("input", event => {
+        if (event.target.matches("[data-save]")) saveState();
+      });
+      document.addEventListener("change", event => {
+        if (event.target.matches("[data-save]")) saveState();
+      });
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => renderExample(btn.dataset.example));
+      });
+      document.getElementById("copyBtn").addEventListener("click", copySummary);
+      document.getElementById("printBtn").addEventListener("click", () => window.print());
+      document.getElementById("resetBtn").addEventListener("click", () => {
+        if (!confirm("このページに保存されている入力を消します。よろしいですか。")) return;
+        localStorage.removeItem(storageKey);
+        document.querySelectorAll("[data-save]").forEach(el => {
+          if (el.type === "checkbox") el.checked = false;
+          else el.value = "";
+        });
+        saveState();
+        showToast("入力を消しました。");
+      });
+    }
+
+    createRows();
+    renderExample("sugihara");
+    restoreState();
+    setupEvents();
+    setupNavigation();
+  </script>
+</body>
+</html>
